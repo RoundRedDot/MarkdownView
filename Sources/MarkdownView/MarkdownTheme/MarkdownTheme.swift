@@ -264,3 +264,13 @@ public extension MarkdownTheme {
         fonts.title = fonts.title.withSize(pointSize).bold
     }
 }
+
+#if canImport(UIKit)
+    public extension MarkdownTheme {
+        /// Lets the host draw citation links (`[^n](destination)`) itself, e.g. a pill with the
+        /// source's icon and name. Receives the destination, the link text without `^` and the theme;
+        /// return `nil` to keep the default number badge. The image's bottom sits on the line's descent.
+        /// Call `invalidateInlineDecoration()` on a view when what the provider draws has changed.
+        nonisolated(unsafe) static var footnoteImageProvider: ((_ destination: String, _ text: String, _ theme: MarkdownTheme) -> UIImage?)?
+    }
+#endif

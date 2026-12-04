@@ -24,7 +24,7 @@ extension [MarkdownInlineNode] {
         decoration: TextBuilder.InlineTextDecoration? = nil,
     ) -> NSMutableAttributedString {
         let result = NSMutableAttributedString()
-        for node in self {
+        for node in mergingAdjacentFootnotes() {
             result.append(node.render(
                 theme: theme,
                 context: context,
@@ -32,6 +32,46 @@ extension [MarkdownInlineNode] {
             ))
         }
         return result
+    }
+
+    /// When the host draws citation pills, footnotes standing next to each other (only spaces between)
+    /// reach it as one: destinations joined by a space, texts joined by a comma, so it can group them.
+    @MainActor
+    func mergingAdjacentFootnotes() -> [MarkdownInlineNode] {
+        #if canImport(UIKit)
+            guard MarkdownTheme.footnoteImageProvider != nil, count > 1 else { return self }
+            var merged: [MarkdownInlineNode] = []
+            var pendingSpace: MarkdownInlineNode?
+            for node in self {
+                if case let .text(text) = node, text.allSatisfy(\.isWhitespace), !text.isEmpty,
+                   case .footnote = merged.last, pendingSpace == nil {
+                    pendingSpace = node
+                    continue
+                }
+                if case let .footnote(destination, children) = node,
+                   case let .footnote(previousDestination, previousChildren)? = merged.last {
+                    let text = [previousChildren, children]
+                        .map { nodes in nodes.compactMap { node -> String? in
+                            if case let .text(text) = node { return text }
+                            return nil
+                        }.joined() }
+                        .joined(separator: ",")
+                    merged[merged.count - 1] = .footnote(destination: previousDestination + " " + destination,
+                                                         children: [.text(text)])
+                    pendingSpace = nil
+                    continue
+                }
+                if let space = pendingSpace {
+                    merged.append(space)
+                    pendingSpace = nil
+                }
+                merged.append(node)
+            }
+            if let space = pendingSpace { merged.append(space) }
+            return merged
+        #else
+            return self
+        #endif
     }
 }
 
@@ -138,8 +178,10 @@ extension MarkdownInlineNode {
                     ],
                     range: NSRange(location: 0, length: ans.length)
                 )
-                let padding = UIEdgeInsets(top: 1, left: 6, bottom: 1, right: 6)
-                let image = ans.drawToImage(padding: padding, backgroundColor: theme.colors.footnoteBackground, minSize: CGSize(width: 22, height: 22))
+                // The host may draw its own citation pill (icon, source name, "+N"); the image's bottom sits on the line's descent.
+                let customImage = MarkdownTheme.footnoteImageProvider?(destination, ans.string, theme)
+                let padding = customImage == nil ? UIEdgeInsets(top: 1, left: 6, bottom: 1, right: 6) : .zero
+                let image = customImage ?? ans.drawToImage(padding: padding, backgroundColor: theme.colors.footnoteBackground, minSize: CGSize(width: 22, height: 22))
                 let imageSize = image.size
                 let replacementIdentifier = destination
                 let drawingCallback = TextLabel.LineDrawingAction { context, line, lineOrigin in
