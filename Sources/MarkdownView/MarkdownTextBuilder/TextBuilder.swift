@@ -196,7 +196,7 @@ extension TextBuilder {
         var placed: PlatformView?
         fragment.enumerateAttributes(
             in: NSRange(location: 0, length: fragment.length),
-            options: [],
+            options: .longestEffectiveRangeNotRequired,
         ) { attributes, _, stop in
             guard let found = attributes[.litextAttachment] as? ContextViewAttachment else { return }
             attachment = found
