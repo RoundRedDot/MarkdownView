@@ -18,6 +18,7 @@ enum TableExport {
         result.enumerateAttribute(
             .litextAttachment,
             in: NSRange(location: 0, length: result.length),
+            options: .longestEffectiveRangeNotRequired,
         ) { value, range, _ in
             guard let attachment = value as? TextLabel.Attachment else { return }
             replacements.append((range, attachment.attributedStringRepresentation().string))
