@@ -21,7 +21,7 @@ let package = Package(
         .executable(name: "MarkdownViewCatalog", targets: ["MarkdownViewCatalog"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/RoundRedDot/Litext", revision: "fd0374bc624b030a5574fcafd5934291568f7bb1"),
+        .package(url: "https://github.com/RoundRedDot/Litext", revision: "d37416e325c9b7a943c8a549328fc2ba09c78f3d"),
         .package(url: "https://github.com/mgriebling/SwiftMath", from: "1.7.3"),
         .package(url: "https://github.com/apple/swift-collections", from: "1.7.1"),
         .package(url: "https://github.com/swiftlang/swift-cmark", from: "0.9.0"),

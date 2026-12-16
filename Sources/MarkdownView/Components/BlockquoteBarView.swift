@@ -11,15 +11,7 @@ import Foundation
 ///
 /// Carried by ``NSAttributedString/Key/blockquoteGroup`` so a layout pass can
 /// collect a quote's lines and give its bar a single frame spanning all of them.
-final class BlockquoteGroup: Hashable {
-    static func == (lhs: BlockquoteGroup, rhs: BlockquoteGroup) -> Bool {
-        lhs === rhs
-    }
-
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(ObjectIdentifier(self))
-    }
-}
+final class BlockquoteGroup: NSObject {}
 
 /// The vertical bar drawn beside a blockquote.
 ///
